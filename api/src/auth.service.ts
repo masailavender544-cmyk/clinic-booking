@@ -2,38 +2,42 @@ import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/co
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from './prisma/prisma.service';
+import { RegisterDto } from './register.dto';
 import { LoginDto } from './login.dto';
-
-interface RegisterDto {
-  email: string;
-  name: string;
-  password: string;
-}
 
 @Injectable()
 export class AuthService {
-  constructor(private prisma: PrismaService, private jwtService: JwtService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwt: JwtService,
+  ) {}
 
   async register(dto: RegisterDto) {
-    const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
-    if (existing) throw new ConflictException('Email is already registered');
-    const passwordHash = await bcrypt.hash(dto.password, 12);
+    const email = dto.email.toLowerCase();
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) throw new ConflictException('Email already registered');
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
     const user = await this.prisma.user.create({
-      data: { email: dto.email, name: dto.name, passwordHash, role: 'MEMBER' },
-      select: { id: true, email: true, name: true, role: true, createdAt: true },
+      data: { email, name: dto.name, passwordHash }, // role defaults to PATIENT
     });
-    return { user };
+    return this.issueToken(user);
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email.toLowerCase() },
+    });
     if (!user || !(await bcrypt.compare(dto.password, user.passwordHash))) {
       throw new UnauthorizedException('Invalid email or password');
     }
-    const payload = { sub: user.id, email: user.email, role: user.role };
+    return this.issueToken(user);
+  }
+
+  private issueToken(user: { id: number; email: string; name: string; role: string }) {
+    const access_token = this.jwt.sign({ sub: user.id, email: user.email, role: user.role });
     return {
-      accessToken: await this.jwtService.signAsync(payload),
-      tokenType: 'Bearer',
+      access_token,
       user: { id: user.id, email: user.email, name: user.name, role: user.role },
     };
   }
