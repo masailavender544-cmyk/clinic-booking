@@ -16,12 +16,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const data = await postJson('/auth/register', form);
-      let token = extractToken(data);
-      if (!token) {
-        // API returned no token on register: log in with the same credentials
-        const login = await postJson('/auth/login', { email: form.email, password: form.password });
-        token = extractToken(login);
-      }
+      const token = extractToken(data);
       if (!token) throw new Error('The server did not return a login token');
       setToken(token);
       navigate('/', { replace: true });
@@ -33,7 +28,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 360, margin: '2rem auto', display: 'grid', gap: '0.75rem' }}>
+    <form onSubmit={handleSubmit} className="form">
       <h1>Create account</h1>
       <label>
         Name
@@ -47,8 +42,8 @@ export default function RegisterPage() {
         Password
         <input type="password" name="password" value={form.password} onChange={handleChange} minLength={6} required />
       </label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={loading}>{loading ? 'Creating account…' : 'Register'}</button>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button className="btn" type="submit" disabled={loading}>{loading ? 'Creating account…' : 'Register'}</button>
       <p>Already registered? <Link to="/login">Log in</Link></p>
     </form>
   );

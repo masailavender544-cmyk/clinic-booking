@@ -30,7 +30,7 @@ export default function LoginPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 360, margin: '2rem auto', display: 'grid', gap: '0.75rem' }}>
+    <form onSubmit={handleSubmit} className="form">
       <h1>Log in</h1>
       <label>
         Email
@@ -40,8 +40,8 @@ export default function LoginPage() {
         Password
         <input type="password" name="password" value={form.password} onChange={handleChange} required />
       </label>
-      {error && <p role="alert">{error}</p>}
-      <button type="submit" disabled={loading}>{loading ? 'Logging in…' : 'Log in'}</button>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button className="btn" type="submit" disabled={loading}>{loading ? 'Logging in…' : 'Log in'}</button>
       <p>No account? <Link to="/register">Register</Link></p>
     </form>
   );
