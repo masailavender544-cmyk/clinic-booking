@@ -9,9 +9,16 @@ export async function createTestApp() {
   const prisma: any = {
     $connect: jest.fn(),
     $disconnect: jest.fn(),
-    space: { findUnique: jest.fn() },
-    booking: { findFirst: jest.fn(), create: jest.fn(), findMany: jest.fn() },
-    borrowRequest: { findMany: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
+    $transaction: jest.fn(),
+    user: { findUnique: jest.fn(), update: jest.fn() },
+    doctor: { findUnique: jest.fn(), findMany: jest.fn(), create: jest.fn() },
+    appointment: {
+      findFirst: jest.fn(),
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+    },
   };
 
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -24,8 +31,9 @@ export async function createTestApp() {
   await app.init();
 
   const jwt = new JwtService({ secret: 'test-secret' });
-  const memberToken = jwt.sign({ sub: 1, email: 'member@test.com', role: 'MEMBER' });
-  const adminToken = jwt.sign({ sub: 2, email: 'admin@test.com', role: 'ADMIN' });
+  const patientToken = jwt.sign({ sub: 5, email: 'patient@test.com', role: 'PATIENT' });
+  const doctorToken = jwt.sign({ sub: 9, email: 'doctor@test.com', role: 'DOCTOR' });
+  const adminToken = jwt.sign({ sub: 1, email: 'admin@test.com', role: 'ADMIN' });
 
-  return { app, prisma, memberToken, adminToken };
+  return { app, prisma, patientToken, doctorToken, adminToken };
 }
